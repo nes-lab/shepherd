@@ -14,7 +14,6 @@ NOTE:
 | EMU optimized ivtrace          | 54      | 100     | 72.5     | 1.087 | had errors, incomplete |
 | EMU optimized notrace          | 31      | 100     | 44.5     | 0.002 |                        |
 | EMU uart datarate57600         | 63      | 100     | 82.5     | 0.685 |                        |
-| EMU uart datarate57600         | 63      | 100     | 82.5     | 0.685 |                        |
 | EMU input-option=native+static | 59      | 100     | 73.8     | 0.474 | had errors             |
 | EMU input-option=native+random | 52      | 100     | 78.8     | 0.684 | had errors, incomplete |
 | EMU input-option=scaled+static | 59      | 100     | 73.4     | 0.475 |                        |

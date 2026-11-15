@@ -118,6 +118,7 @@ Kernel-Update 6.18:
 
 PRUs
 
+- fix rare single timejumps to 100ms in the past in gpio-recording
 - fix compilation of firmware for GCC
 - disable check for working ADC
 
@@ -158,28 +159,42 @@ On testbed / old software-versions
 | EMU iv & samplerate=10        | 42      | 88      | 56.7     | 0.003 |                        |
 | EMU iv & samplerate=1000      | 44      | 100     | 58.6     | 0.010 |                        |
 | EMU iv & samplerate=100000    | 66      | 100     | 79.1     | 0.687 |                        |
-
-TODO: get GPIO-numbers on testbed
+| EMU uart datarate57600         | 63      | 100     | 82.5     | 0.685 |                        |
 
 New Version
 
 | type                          | cpu_min | cpu_max | cpu_mean | MiB/s | note      |
 |-------------------------------|---------|---------|----------|-------|-----------|
-| EMU optimized ivtrace         | 14      | 58      | 47.8     | 0.478 |           |
-| EMU optimized notrace         | 8       | 49      | 22.9     | 0.001 |           |
-| EMU hrvformat-input ivtrace   | 39      | 55      | 48.6     | 0.478 |           |
-| EMU power & samplerate=10     | 31      | 78      | 47.7     | 0.001 |           |
-| EMU power & samplerate=1000   | 12      | 73      | 51.2     | 0.005 |           |
-| EMU power & samplerate=100000 | 36      | 62      | 52.5     | 0.360 |           |
-| EMU iv & samplerate=10        | 16      | 70      | 39.2     | 0.001 |           |
-| EMU iv & samplerate=1000      | 25      | 66      | 39.6     | 0.006 |           |
-| EMU iv & samplerate=100000    | 15      | 74      | 52.4     | 0.478 |           |
+| EMU optimized ShpInput ivtrace  | 30          | 73          | 45.0         | 0.475        |            |
+| EMU optimized ShpInput notrace  | 11          | 36          | 18.3         | 0.001        |            |
+| EMU optimized hrvformat ivtrace | 23          | 80          | 42.4         | 0.475        |            |
+| EMU optimized hrvformat notrace | 12          | 36          | 17.0         | 0.001        |            |
+| EMU power @ samplerate=10       | 20          | 41          | 30.5         | 0.001        |            |
+| EMU power @ samplerate=100      | 21          | 40          | 31.2         | 0.002        |            |
+| EMU power @ samplerate=1000     | 19          | 45          | 30.3         | 0.005        |            |
+| EMU power @ samplerate=10000    | 22          | 44          | 31.9         | 0.041        |            |
+| EMU power @ samplerate=100000   | 26          | 92          | 43.3         | 0.370        |            |
+| EMU iv @ samplerate=10          | 18          | 34          | 27.9         | 0.001        |            |
+| EMU iv @ samplerate=100         | 17          | 46          | 28.7         | 0.002        |            |
+| EMU iv @ samplerate=1000        | 14          | 42          | 28.9         | 0.006        |            |
+| EMU iv @ samplerate=10000       | 11          | 45          | 31.1         | 0.050        |            |
+| EMU iv @ samplerate=100000      | 31          | 72          | 43.9         | 0.476        |            |
 | EMU gpio datarate57600        | 34      | 77      | 48.3     | 0.287 |           |
 | EMU gpio datarate115200       | 42      | 86      | 53.3     | 0.372 |           |
 | EMU gpio datarate230400       | 51      | 92      | 62.3     | 0.519 |           |
 | EMU gpio datarate460800       | 66      | 97      | 76.1     | 0.768 |           |
 | EMU gpio datarate921600       | 86      | 100     | 96.9     | 1.128 | high load |
 | EMU gpio datarate1000000      | 62      | 100     | 99.3     | 1.223 | high load |
+| EMU gpio datarate=57600         | 22          | 87          | 38.0         | 0.309        |            |
+| EMU gpio datarate=115200        | 29          | 87          | 41.8         | 0.392        |            |
+| EMU gpio datarate=230400        | 30          | 100         | 50.4         | 0.546        |            |
+| EMU gpio datarate=460800        | 33          | 100         | 63.0         | 0.787        |            |
+| EMU gpio datarate=921600        | 18          | 100         | 81.8         | 1.146        |            |
+| EMU gpio datarate=1000000       | 10          | 100         | 85.2         | 1.238        |            |
+| EMU uart datarate=57600         | 41          | 71          | 57.0         | 0.231        |            |
+| EMU uart datarate=115200        | 31          | 80          | 59.5         | 0.240        |            |
+| EMU uart datarate=230400        | 42          | 87          | 62.8         | 0.252        |            |
+| EMU uart datarate=460800        | 60          | 88          | 69.0         | 0.270        |            |
 
 ## 2026.07.1
 
