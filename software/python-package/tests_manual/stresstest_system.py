@@ -52,11 +52,11 @@ def calculate_stats(file: Path, title: str) -> None:
         cpu_mean = np.mean(cpu_selection)
         cpu_max = np.max(cpu_selection)
         cpu_min = np.min(cpu_selection)
-        datarate = file.stat().st_size / (60 * 2**20)
+        datarate = file.stat().st_size / (duration * 2**20)
         notes = []
         if not reader.is_valid() or reader.count_errors_in_log() > 0:
             notes.append("had errors")
-        if reader.runtime_s < 60:
+        if reader.runtime_s < duration:
             notes.append("incomplete")
         if cpu_mean > 90:
             notes.append("high load")
@@ -72,15 +72,21 @@ def calculate_stats(file: Path, title: str) -> None:
 
 
 def generate_harvest_file(
+    compression: Compression,
+    chunk_size: int,
     *,
     random: bool = True,
 ) -> Path:
     random_str = "random" if random else "static"
-    path = path_storage / f"hrv_synth_{random_str}.hrv5"
+    path = path_storage / f"hrv_synth_{random_str}_{compression}_{chunk_size}.hrv5"
     if not path.exists():
         rng = np.random.default_rng()
         samples_per_1s = 100_000
-        with HrvWriter(
+        HrvWri = HrvWriter
+        HrvWri.CHUNK_SAMPLES_N = chunk_size
+        HrvWri.COMPRESSION_DEFAULT = compression
+
+        with HrvWri(
             path,
             datatype=EnergyDType.ivsample,
             verbose=False,
@@ -98,10 +104,10 @@ def generate_harvest_file(
     return path
 
 
-def bench_emu_stresstest() -> None:
+def bench_emu_stresstest(chunk_size: int, inp_cmp: Compression, out_cmp: Compression) -> None:
     _rate = 1_000_000  # ~ 500 kSPS,
     title = "EMU Stresstest "
-    path_output = path_storage / "emu_stresstest.h5"
+    path_output = path_storage / f"emu_stresstest_{inp_cmp}_{chunk_size}_{out_cmp}.h5"
     path_input = path_firmware / f"build_{_rate}.hex"
     if not path_input.exists():
         log.warning("Firmware not found - will skip")
@@ -112,7 +118,7 @@ def bench_emu_stresstest() -> None:
         protocol=ProgrammerProtocol.SWD,
     )
     run_programmer(cfg)
-    path_input = generate_harvest_file(random=False)
+    path_input = generate_harvest_file(compression=inp_cmp, chunk_size=chunk_size, random=False)
     time_start = int(time.time() + 30)
     cfg = EmulationTask(
         input_path=path_input,
@@ -126,7 +132,7 @@ def bench_emu_stresstest() -> None:
         io_port=TargetPort.A,
         pwr_port=TargetPort.A,
         enable_io=True,
-        output_compression=Compression.lzf,
+        output_compression=out_cmp,
     )
     if path_output.exists():
         path_output.unlink()
@@ -137,4 +143,11 @@ def bench_emu_stresstest() -> None:
 
 
 if __name__ == "__main__":
-    bench_emu_stresstest()
+    bench_emu_stresstest(chunk_size=10_000, inp_cmp=Compression.lzf, out_cmp=Compression.lzf)
+    bench_emu_stresstest(chunk_size=100_000, inp_cmp=Compression.lzf, out_cmp=Compression.lzf)
+
+    bench_emu_stresstest(chunk_size=10_000, inp_cmp=Compression.gzip1, out_cmp=Compression.lzf)
+    bench_emu_stresstest(chunk_size=10_000, inp_cmp=Compression.gzip6, out_cmp=Compression.lzf)
+
+    bench_emu_stresstest(chunk_size=10_000, inp_cmp=Compression.lzf, out_cmp=Compression.gzip1)
+    bench_emu_stresstest(chunk_size=10_000, inp_cmp=Compression.lzf, out_cmp=Compression.gzip6)
