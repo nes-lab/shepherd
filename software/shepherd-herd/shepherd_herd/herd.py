@@ -1031,6 +1031,7 @@ class Herd:
 
         TODO: should be done on each sheep, but currently assumes
               that the server has same path-access
+        TODO: run in parallel - OR - multiprocess in .check()
         """
         from shepherd_core.data_models.content import EnergyEnvironment
         from shepherd_core.data_models.content import Firmware
@@ -1040,8 +1041,8 @@ class Herd:
             content_type = content_class.__name__
             content_names = tb_client.list_resource_names(model_type=content_type)
             log.debug(f"Will scan {len(content_names)} {content_type}-models")
-            for name in content_names:
-                log.debug(f" -> checking {name}")
+            for index, name in enumerate(content_names):
+                log.debug(f" -> checking {name} ({index+1}/{len(content_names)})")
                 content_dict = tb_client.get_resource_item(model_type=content_type, name=name)
                 content = content_class(**content_dict)
                 if hasattr(content, "exists") and not content.exists():
