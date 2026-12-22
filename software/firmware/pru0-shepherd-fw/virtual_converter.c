@@ -270,9 +270,10 @@ void converter_update_storage(void)
     {
         state.V_mid_uV_n32 = ((uint64_t) CNV_CFG.V_mid_max_uV) << 32u;
     }
-    if ((uint32_t) (state.V_mid_uV_n32 >> 32u) < 1u)
+    if ((uint32_t) (state.V_mid_uV_n32 >> 32u) < 100u)
     {
-        state.V_mid_uV_n32 = ((uint64_t) 1u) << 32u;
+        state.V_mid_uV_n32 = ((uint64_t) 100u) << 32u;
+        // TODO: was 1uV, but charging when empty might be instantaneous
     }
     //GPIO_TOGGLE(DEBUG_PIN1_MASK);
 }
