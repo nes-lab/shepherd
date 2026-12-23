@@ -1043,7 +1043,7 @@ class Herd:
             content_names = tb_client.list_resource_names(model_type=content_type)
             log.debug(f"Will scan {len(content_names)} {content_type}-models")
             bar_content_names = tqdm(
-                content_names, desc="model", unit="n", position=1, mininterval=1
+                content_names, desc="model", unit="n", position=1, mininterval=1, leave=False
             )
             for name in bar_content_names:
                 bar_content_names.set_postfix_str(name)
