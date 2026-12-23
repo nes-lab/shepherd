@@ -1046,7 +1046,7 @@ class Herd:
                 content_dict = tb_client.get_resource_item(model_type=content_type, name=name)
                 content = content_class(**content_dict)
                 if hasattr(content, "exists") and not content.exists():
-                    log.error(f"- {content_type} '{content.name}' is missing!")
+                    log.error(f"- {content_type} '{content.name}' is missing! expected @ {content.path}")
                     invalid = True
                     continue  # skips .check(), as it needs existing files
                 if verify and hasattr(content, "check") and not content.check():
