@@ -1049,11 +1049,14 @@ class Herd:
                 bar_content_names.set_postfix_str(name)
                 content_dict = tb_client.get_resource_item(model_type=content_type, name=name)
                 content = content_class(**content_dict)
-                if hasattr(content, "exists") and not content.exists():
+                if hasattr(content, "exists") and not content.exists(verbose=True):
                     log.error(f"- {content_type} '{content.name}' is missing!")
                     invalid = True
                     continue  # skips .check(), as it needs existing files
-                if verify and hasattr(content, "check") and not content.check():
+                if verify and (
+                    (hasattr(content, "check_mp") and not content.check_mp())
+                    or (hasattr(content, "check") and not content.check())
+                ):
                     log.error(f"- {content_type} '{content.name}' is invalid!")
                     invalid = True
         return invalid
