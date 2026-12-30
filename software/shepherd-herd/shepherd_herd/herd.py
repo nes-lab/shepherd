@@ -1027,11 +1027,11 @@ class Herd:
 
         Content like Energy-Envs and firmware (rarely) are not
         kept in database (only its metadata).
-        This routine can check if files still exists and are valid.
+        This routine can check if files still exist and are valid.
 
-        TODO: should be done on each sheep, but currently assumes
-              that the server has same path-access
-        TODO: run in parallel - OR - multiprocess in .check()
+        A similar (less demanding) check is available on sheep:
+            shepherd-sheep content
+            -> will test for access (exist and read data)
         """
 
         from shepherd_core.data_models.content import EnergyEnvironment
@@ -1057,6 +1057,7 @@ class Herd:
                     (hasattr(content, "check_mp") and not content.check_mp())
                     or (hasattr(content, "check") and not content.check())
                 ):
+                    # tries multiprocessing first and falls back to serial check()
                     log.error(f"- {content_type} '{content.name}' is invalid!")
                     invalid = True
         return invalid
