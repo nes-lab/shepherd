@@ -336,6 +336,36 @@ def inventorize(output_path: Path) -> None:
     log.info("Written inventory to %s", output_path.as_posix())
 
 
+@cli.command(short_help="Tests access and readability of testbed-content (fw & eenv)")
+@click.pass_context
+def content(ctx: click.Context) -> None:
+    from shepherd_core.data_models.content import EnergyEnvironment
+    from shepherd_core.data_models.content import Firmware
+    from shepherd_core.testbed_client import tb_client
+    from tqdm import tqdm
+
+    invalid = False
+    for content_class in [Firmware, EnergyEnvironment]:
+        content_type = content_class.__name__
+        content_names = tb_client.list_resource_names(model_type=content_type)
+        log.debug(f"Will scan {len(content_names)} {content_type}-models")
+        bar_content_names = tqdm(
+            content_names, desc="model", unit="n", position=1, mininterval=1, leave=False
+        )
+        for name in bar_content_names:
+            bar_content_names.set_postfix_str(name)
+            content_dict = tb_client.get_resource_item(model_type=content_type, name=name)
+            content = content_class(**content_dict)
+            if hasattr(content, "exists") and not content.exists(verbose=True):
+                log.error(f"- {content_type} '{content.name}' is missing!")
+                invalid = True
+                continue  # skips .check(), as it needs existing files
+            if hasattr(content, "check") and not content.check(full=False):
+                log.error(f"- {content_type} '{content.name}' is invalid!")
+                invalid = True
+    ctx.exit(int(invalid))
+
+
 @cli.command(
     short_help="Programmer for Target-Controller (flashes intel Hex)",
     context_settings={"ignore_unknown_options": True},
