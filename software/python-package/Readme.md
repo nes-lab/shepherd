@@ -16,7 +16,11 @@ With the recent 2025 restrictions of debian, system-level is not usable for user
 As the snippet above installs the CLI-tools and not the testing environment we need to run:
 
 ```Shell
+# in a venv
 uv pip install /opt/shepherd/software/python-package/.[test] -U
+# system (current standard, 2026-12-30)
+sudo uv pip install /opt/shepherd/software/python-package/.[test] -U --system --break-system-packages
+
 # and to run the suite
 sudo su
 cd /opt/shepherd/software/python-package
